@@ -1,0 +1,1 @@
+# CrisisInvest-AutoReport
