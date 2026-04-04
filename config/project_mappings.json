@@ -1,0 +1,46 @@
+{
+  "uniswap": {
+    "defillama_slug": "uniswap",
+    "coingecko_id": "uniswap",
+    "github_org": "Uniswap",
+    "github_repos": [
+      "v3-core",
+      "v3-periphery"
+    ],
+    "snapshot_space": "uniswapgovernance.eth",
+    "the_graph_subgraph_id": "5zvR82QoaXYFyDEKLZ9t6v9adgnptxYpKpSbxtgVENFV"
+  },
+  "aave": {
+    "defillama_slug": "aave-v3",
+    "coingecko_id": "aave",
+    "github_org": "aave",
+    "github_repos": [
+      "aave-v3-core",
+      "aave-protocol-v2"
+    ],
+    "snapshot_space": "aave.eth",
+    "the_graph_subgraph_id": null
+  },
+  "curve": {
+    "defillama_slug": "curve-dex",
+    "coingecko_id": "curve-dao-token",
+    "github_org": "curvefi",
+    "github_repos": [
+      "curve-contract"
+    ],
+    "snapshot_space": "curve.eth",
+    "the_graph_subgraph_id": null
+  },
+  "cardano": {
+    "defillama_slug": "cardano",
+    "defillama_type": "chain",
+    "coingecko_id": "cardano",
+    "github_org": "input-output-hk",
+    "github_repos": [
+      "cardano-node",
+      "cardano-ledger"
+    ],
+    "snapshot_space": null,
+    "the_graph_subgraph_id": null
+  }
+}
