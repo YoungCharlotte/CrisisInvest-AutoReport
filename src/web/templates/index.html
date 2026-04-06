@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrisisInvest AutoReport</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0a0e17;
+            color: #e0e6ed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            padding: 60px 20px 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .header h1 span { color: #3b82f6; }
+
+        .header p {
+            color: #8892a4;
+            font-size: 1rem;
+        }
+
+        .card {
+            background: #131a2b;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 560px;
+            width: 90%;
+            margin-top: 20px;
+        }
+
+        .upload-area {
+            border: 2px dashed #2d3a50;
+            border-radius: 12px;
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .upload-area .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .upload-area h3 {
+            font-size: 1.1rem;
+            color: #e0e6ed;
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .upload-area input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-info {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            background: #1a2332;
+            border-radius: 8px;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-info.show { display: flex; }
+
+        .file-info .file-icon { font-size: 28px; }
+
+        .file-info .file-name {
+            flex: 1;
+            font-weight: 500;
+            word-break: break-all;
+        }
+
+        .file-info .file-size {
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+
+        .file-info .remove-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 4px 8px;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            background: #3b82f6;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover { background: #2563eb; }
+        .btn-submit:disabled {
+            background: #1e293b;
+            color: #475569;
+            cursor: not-allowed;
+        }
+
+        .flash-msg {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .flash-msg.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            max-width: 560px;
+            width: 90%;
+            margin: 30px 0 60px;
+        }
+
+        .feature {
+            background: #131a2b;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .feature .icon { font-size: 24px; margin-bottom: 8px; }
+        .feature h4 { font-size: 0.9rem; color: #e0e6ed; margin-bottom: 4px; }
+        .feature p { font-size: 0.8rem; color: #64748b; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Crisis<span>Invest</span> AutoReport</h1>
+        <p>Web3 投研报告数据自动刷新工具</p>
+    </div>
+
+    <div class="card">
+        <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+            <div class="upload-area" id="dropZone">
+                <input type="file" name="file" id="fileInput" accept=".docx">
+                <div class="icon">&#128196;</div>
+                <h3>拖拽 .docx 文件到此处，或点击选择</h3>
+                <p>支持 .docx 格式，最大 20 MB</p>
+            </div>
+
+            <div class="file-info" id="fileInfo">
+                <span class="file-icon">&#128196;</span>
+                <span class="file-name" id="fileName"></span>
+                <span class="file-size" id="fileSize"></span>
+                <button type="button" class="remove-btn" id="removeBtn">&times;</button>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn" disabled>
+                &#128640; 开始刷新数据
+            </button>
+        </form>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="flash-msg {{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+    </div>
+
+    <div class="features">
+        <div class="feature">
+            <div class="icon">&#128202;</div>
+            <h4>5 大数据源</h4>
+            <p>DeFiLlama, CoinGecko, Dune, Snapshot, GitHub</p>
+        </div>
+        <div class="feature">
+            <div class="icon">&#129302;</div>
+            <h4>LLM 智能识别</h4>
+            <p>自动定位报告中可更新的数据点</p>
+        </div>
+        <div class="feature">
+            <div class="icon">&#128196;</div>
+            <h4>格式零损失</h4>
+            <p>XML 级别操作，保留原始文档全部格式</p>
+        </div>
+        <div class="feature">
+            <div class="icon">&#9889;</div>
+            <h4>实时刷新</h4>
+            <p>一键获取最新链上与市场数据</p>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const removeBtn = document.getElementById('removeBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function showFile(file) {
+            fileName.textContent = file.name;
+            fileSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
+            fileInfo.classList.add('show');
+            dropZone.style.display = 'none';
+            submitBtn.disabled = false;
+        }
+
+        function resetFile() {
+            fileInput.value = '';
+            fileInfo.classList.remove('show');
+            dropZone.style.display = '';
+            submitBtn.disabled = true;
+        }
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) showFile(e.target.files[0]);
+        });
+
+        removeBtn.addEventListener('click', resetFile);
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                showFile(e.dataTransfer.files[0]);
+            }
+        });
+    </script>
+</body>
+</html>

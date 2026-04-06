@@ -570,6 +570,24 @@ def refresh(input_file, output_file, preview, types, auto_approve):
 
 
 @cli.command()
+@click.option("--host", default="0.0.0.0", help="监听地址（默认 0.0.0.0）")
+@click.option("--port", default=5000, type=int, help="监听端口（默认 5000）")
+@click.option("--debug", is_flag=True, default=False, help="开启 debug 模式")
+def web(host, port, debug):
+    """启动 Web 界面（上传 docx → 数据刷新 → 下载）"""
+    from src.web.app import create_app
+
+    app = create_app()
+    console.print(Panel(
+        f"[bold cyan]CrisisInvest AutoReport — Web Server[/bold cyan]\n"
+        f"地址：[bold]http://{host}:{port}[/bold]\n"
+        f"Debug：{'开启' if debug else '关闭'}",
+        title="Phase 0 Web 界面",
+    ))
+    app.run(host=host, port=port, debug=debug)
+
+
+@cli.command()
 @click.option("--projects", "-p", required=True, help="逗号分隔的项目名，如 'Uniswap,Curve'")
 def compare(projects):
     """对比两个已分析项目的估值（需已有报告）"""

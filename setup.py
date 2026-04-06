@@ -13,6 +13,8 @@ setup(
         "python-docx>=0.8.11",
         "pydantic>=2.0",
         "httpx>=0.24",
+        "flask>=3.0.0",
+        "gunicorn>=21.2.0",
     ],
     entry_points={
         "console_scripts": [

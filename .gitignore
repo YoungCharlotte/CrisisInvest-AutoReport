@@ -9,8 +9,10 @@ dist/
 build/
 *.egg
 
-# Cache
+# Cache & Runtime data
 data/cache/
+data/uploads/
+data/outputs/
 .pytest_cache/
 
 # Logs
