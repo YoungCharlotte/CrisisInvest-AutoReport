@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>处理中 — CrisisInvest AutoReport</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0a0e17;
+            color: #e0e6ed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            padding: 60px 20px 30px;
+        }
+
+        .header h1 { font-size: 2rem; font-weight: 700; color: #fff; }
+        .header h1 span { color: #3b82f6; }
+
+        .card {
+            background: #131a2b;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 640px;
+            width: 90%;
+            margin-top: 20px;
+        }
+
+        .file-banner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: #1a2332;
+            border-radius: 8px;
+            margin-bottom: 28px;
+        }
+
+        .file-banner .icon { font-size: 28px; }
+        .file-banner .name { font-weight: 500; word-break: break-all; }
+
+        /* ── Steps ── */
+        .steps { list-style: none; }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid #1e293b;
+            opacity: 0.35;
+            transition: opacity 0.3s;
+        }
+
+        .step:last-child { border-bottom: none; }
+        .step.active, .step.done { opacity: 1; }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+            background: #1e293b;
+            color: #64748b;
+        }
+
+        .step.active .step-icon {
+            background: #3b82f6;
+            color: #fff;
+            animation: pulse 1.5s infinite;
+        }
+
+        .step.done .step-icon {
+            background: #22c55e;
+            color: #fff;
+        }
+
+        .step.error .step-icon {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+        }
+
+        .step-body h4 {
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+
+        .step-body p {
+            font-size: 0.82rem;
+            color: #64748b;
+        }
+
+        .step.done .step-body p { color: #94a3b8; }
+
+        /* ── Result ── */
+        .result-panel {
+            display: none;
+            margin-top: 28px;
+        }
+
+        .result-panel.show { display: block; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            text-align: center;
+            padding: 16px 8px;
+            background: #1a2332;
+            border-radius: 10px;
+        }
+
+        .stat .num {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #3b82f6;
+        }
+
+        .stat .label {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .stat.warn .num { color: #f59e0b; }
+
+        /* ── Changes table ── */
+        .changes-section {
+            margin-top: 20px;
+        }
+
+        .changes-section h4 {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            color: #94a3b8;
+        }
+
+        .changes-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        .changes-table th {
+            text-align: left;
+            padding: 8px 10px;
+            background: #1a2332;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .changes-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .changes-table .pct-up { color: #22c55e; }
+        .changes-table .pct-down { color: #ef4444; }
+        .changes-table .pct-sig { font-weight: 700; }
+
+        .btn-download {
+            display: block;
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            background: #22c55e;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .btn-download:hover { background: #16a34a; }
+
+        .btn-back {
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            padding: 12px;
+            background: transparent;
+            color: #64748b;
+            font-size: 0.9rem;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover { border-color: #3b82f6; color: #e0e6ed; }
+
+        .error-msg {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            border-radius: 8px;
+            color: #fca5a5;
+            display: none;
+        }
+
+        .error-msg.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Crisis<span>Invest</span> AutoReport</h1>
+    </div>
+
+    <div class="card">
+        <div class="file-banner">
+            <span class="icon">&#128196;</span>
+            <span class="name">{{ filename }}</span>
+        </div>
+
+        <ul class="steps" id="stepsList">
+            <li class="step active" id="step-1">
+                <div class="step-icon">1</div>
+                <div class="step-body">
+                    <h4>文档解析</h4>
+                    <p>提取段落与表格内容...</p>
+                </div>
+            </li>
+            <li class="step" id="step-2">
+                <div class="step-icon">2</div>
+                <div class="step-body">
+                    <h4>数据点识别</h4>
+                    <p>LLM 识别可更新的定量数据...</p>
+                </div>
+            </li>
+            <li class="step" id="step-3">
+                <div class="step-icon">3</div>
+                <div class="step-body">
+                    <h4>实时数据拉取与比对</h4>
+                    <p>从 5 个平台获取最新数据...</p>
+                </div>
+            </li>
+            <li class="step" id="step-4">
+                <div class="step-icon">4</div>
+                <div class="step-body">
+                    <h4>文档更新与输出</h4>
+                    <p>回写数据并生成更新日志...</p>
+                </div>
+            </li>
+        </ul>
+
+        <div class="result-panel" id="resultPanel">
+            <div class="stats">
+                <div class="stat">
+                    <div class="num" id="statIdentified">-</div>
+                    <div class="label">识别数据点</div>
+                </div>
+                <div class="stat">
+                    <div class="num" id="statUpdated">-</div>
+                    <div class="label">成功更新</div>
+                </div>
+                <div class="stat warn">
+                    <div class="num" id="statSignificant">-</div>
+                    <div class="label">显著变化</div>
+                </div>
+            </div>
+
+            <div class="changes-section" id="changesSection" style="display:none;">
+                <h4>&#128203; 变更明细</h4>
+                <table class="changes-table">
+                    <thead>
+                        <tr>
+                            <th>数据项</th>
+                            <th>原始值</th>
+                            <th>更新值</th>
+                            <th>变化</th>
+                            <th>来源</th>
+                        </tr>
+                    </thead>
+                    <tbody id="changesBody"></tbody>
+                </table>
+            </div>
+
+            <a class="btn-download" id="downloadBtn" href="#">&#128229; 下载更新后的文档</a>
+            <a class="btn-back" href="/">&#8592; 处理另一份文件</a>
+        </div>
+
+        <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <script>
+        const JOB_ID = "{{ job_id }}";
+        const FILENAME = "{{ filename }}";
+
+        async function runRefresh() {
+            try {
+                const res = await fetch(`/api/refresh/${JOB_ID}/${FILENAME}`, {
+                    method: "POST",
+                });
+                const data = await res.json();
+
+                if (data.status === "error") {
+                    showError(data.message);
+                    return;
+                }
+
+                // Mark all steps done with details
+                for (const step of data.steps) {
+                    markStepDone(step.step, step.detail);
+                }
+
+                // Show result panel
+                document.getElementById("statIdentified").textContent = data.total_identified;
+                document.getElementById("statUpdated").textContent = data.total_updated;
+                document.getElementById("statSignificant").textContent = data.significant_count;
+                document.getElementById("downloadBtn").href = data.download_url;
+
+                // Fill changes table
+                const changesStep = data.steps.find(s => s.changes);
+                if (changesStep && changesStep.changes.length > 0) {
+                    const tbody = document.getElementById("changesBody");
+                    for (const c of changesStep.changes) {
+                        const tr = document.createElement("tr");
+                        let pctClass = "";
+                        let pctText = "-";
+                        if (c.change_pct !== null && c.change_pct !== undefined) {
+                            pctClass = c.change_pct >= 0 ? "pct-up" : "pct-down";
+                            if (c.is_significant) pctClass += " pct-sig";
+                            pctText = (c.change_pct >= 0 ? "+" : "") + c.change_pct.toFixed(1) + "%";
+                        }
+                        tr.innerHTML = `
+                            <td>${c.data_type}</td>
+                            <td>${c.old_value}</td>
+                            <td>${c.new_value}</td>
+                            <td class="${pctClass}">${pctText}</td>
+                            <td>${c.api_source}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    }
+                    document.getElementById("changesSection").style.display = "";
+                }
+
+                document.getElementById("resultPanel").classList.add("show");
+
+            } catch (err) {
+                showError("网络错误: " + err.message);
+            }
+        }
+
+        function markStepDone(stepNum, detail) {
+            const el = document.getElementById(`step-${stepNum}`);
+            if (!el) return;
+            el.classList.remove("active");
+            el.classList.add("done");
+            el.querySelector(".step-icon").textContent = "\u2713";
+            if (detail) {
+                el.querySelector(".step-body p").textContent = detail;
+            }
+            // Activate next step
+            const next = document.getElementById(`step-${stepNum + 1}`);
+            if (next && !next.classList.contains("done")) {
+                next.classList.add("active");
+            }
+        }
+
+        function showError(msg) {
+            // Mark current active step as error
+            document.querySelectorAll(".step.active").forEach(el => {
+                el.classList.remove("active");
+                el.classList.add("error");
+                el.querySelector(".step-icon").textContent = "\u2717";
+            });
+            const errEl = document.getElementById("errorMsg");
+            errEl.textContent = msg;
+            errEl.classList.add("show");
+        }
+
+        // Start processing on page load
+        runRefresh();
+    </script>
+</body>
+</html>
